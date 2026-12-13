@@ -9,7 +9,7 @@ This guide walks through setting up your environment, building debug and release
 | Tool | Minimum / Recommended Version |
 | :--- | :--- |
 | **Android Studio** | Ladybug / Meerkat / Narwhal (2024.3+) |
-| **JDK** | JDK 17 or JDK 21 (Gradle toolchain compatible, Java 11 bytecode target) |
+| **JDK** | JDK 21 (required for AGP 9.1.1 and Robolectric Android SDK 36 unit tests; Java 11 bytecode target) |
 | **Android SDK** | Compile SDK 36, Build Tools 36.x, Platform Tools |
 | **Git** | Any recent version |
 | **Target Device / Emulator** | Android 7.0 (API 24) or higher (`arm64-v8a`, `armeabi-v7a`, `x86_64`, or `x86`) |
