@@ -103,9 +103,16 @@ app/build/outputs/apk/release/app-release.apk
 
 The workflow at `.github/workflows/build.yml` automatically:
 1. Runs `./gradlew :app:testDebugUnitTest`.
-2. Builds both **Debug** (`apk-debug.apk`) and **Release** (`apk-release.apk`) APKs.
-3. Uploads both APKs as GitHub Actions build artifacts.
-4. Publishes both `apk-debug.apk` and `apk-release.apk` to **GitHub Releases** on tag pushes (`v*`), `main`/`master` pushes, or manual workflow dispatch.
+2. Builds per-ABI (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`) and universal APKs using `-PsplitApks=true` for both **Debug** and **Release**:
+   - Debug: `apk-debug-arm64-v8a.apk`, `apk-debug-armeabi-v7a.apk`, `apk-debug-x86.apk`, `apk-debug-86_64.apk`, `apk-debug-universial.apk`
+   - Release: `apk-release-arm64-v8a.apk`, `apk-release-armeabi-v7a.apk`, `apk-release-x86.apk`, `apk-release-86_64.apk`, `apk-release-universial.apk`
+3. Uploads both Debug and Release APK bundles as GitHub Actions build artifacts.
+4. Publishes all 10 APKs to **GitHub Releases** on tag pushes (`v*`), `main`/`master` pushes, or manual workflow dispatch.
+
+To build split APKs locally via CLI:
+```bash
+./gradlew :app:assembleDebug :app:assembleRelease -PsplitApks=true
+```
 
 ### Configuring Production Release Signing Secrets in GitHub
 By default, if secrets are absent, the CI workflow generates a temporary signing keystore so release builds still succeed out-of-the-box. For production releases with a consistent signing identity, add these **Repository Secrets** (`Settings → Secrets and variables → Actions`):
