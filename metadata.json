@@ -1,0 +1,6 @@
+{
+  "name": "FFmpeg Interlace Encoder",
+  "description": "Broadcast-grade MPEG-2 interlacing (DVD/DVR) and H.264 de-interlacing encoder powered by FFmpegKit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

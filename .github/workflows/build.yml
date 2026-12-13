@@ -1,0 +1,121 @@
+name: Build Android APKs and Publish Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Debug & Release APKs
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure Gradle wrapper is executable
+        run: chmod +x gradlew
+
+      - name: Prepare Debug & Release Keystores
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkey -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
+            echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=${STORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+          else
+            echo "No KEYSTORE_BASE64 secret found; generating ephemeral release keystore for CI build."
+            keytool -genkey -v \
+              -keystore my-upload-key.jks \
+              -storepass ci-release-pass \
+              -alias upload \
+              -keypass ci-release-pass \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=FFmpeg Interlace Encoder CI,O=CSJ486,C=US"
+            echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=ci-release-pass" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=ci-release-pass" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest
+
+      - name: Assemble Debug & Release APKs
+        run: ./gradlew :app:assembleDebug :app:assembleRelease
+
+      - name: Stage APK outputs as apk-debug.apk and apk-release.apk
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/apk-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/apk-release.apk
+          ls -lh dist/
+
+      - name: Upload Debug & Release APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-interlace-encoder-apks
+          path: |
+            dist/apk-debug.apk
+            dist/apk-release.apk
+          if-no-files-found: error
+
+      - name: Determine Release Tag
+        if: github.event_name != 'pull_request'
+        id: release_meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="build-${GITHUB_RUN_NUMBER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release and Upload APKs
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: "FFmpeg Interlace Encoder ${{ steps.release_meta.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            dist/apk-debug.apk
+            dist/apk-release.apk

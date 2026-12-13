@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">FFmpeg Interlace Encoder</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_queue">Queue</string>
+    <string name="nav_preview">Preview</string>
+    <string name="nav_presets">Presets</string>
+    <string name="mode_interlace_title">Interlace (MPEG-2)</string>
+    <string name="mode_deinterlace_title">De-interlace (H.264)</string>
+    <string name="preview_mode_banner_title">Preview Mode (Native FFmpeg Unavailable)</string>
+    <string name="preview_mode_banner_body">The native FFmpegKit library could not be loaded on this device/ABI. Command generation, presets, and bitrate calculations remain active, while encoding is disabled.</string>
+    <string name="dvd_stream_disclaimer">Outputs are DVD-compliant MPEG-2 program streams (.VOB/.MPG/.MPEG), not an authored VIDEO_TS disc structure.</string>
+    <string name="notification_channel_name">Video Encoding</string>
+    <string name="notification_channel_desc">Shows real-time FFmpeg encoding progress while the screen is off.</string>
+    <string name="cd_select_source">Select source video file</string>
+    <string name="cd_copy_command">Copy FFmpeg command</string>
+    <string name="cd_edit_command">Edit FFmpeg command</string>
+    <string name="cd_cancel_encode">Cancel encoding</string>
+    <string name="cd_export_log">Export FFmpeg log</string>
+    <string name="cd_delete_item">Delete item</string>
+    <string name="cd_field_order_graphic">Interlaced field order scanline diagram</string>
+</resources>
